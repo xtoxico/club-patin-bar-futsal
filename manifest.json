@@ -1,0 +1,10 @@
+{
+  "name": "Club Patín Bar F.S. · Super Futsal 16-bit",
+  "short_name": "Patín Bar F.S.",
+  "description": "Juego arcade 2D pixel-art estilo Captain Tsubasa del Club Patín Bar Fútbol Sala de Torredonjimeno, protagonizado por Eduardo #10 y su equipo.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07140d",
+  "theme_color": "#0e7c3e"
+}

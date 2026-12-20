@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Club Patín Bar F.S. · Super Futsal 16-bit</title>
+  <meta name="description" content="Juego arcade 2D pixel-art estilo Captain Tsubasa del Club Patín Bar Fútbol Sala de Torredonjimeno, con Eduardo #10 y todo el equipo." />
+  <meta property="og:title" content="Club Patín Bar F.S. · Super Futsal 16-bit" />
+  <meta property="og:description" content="¡Juega la Copa de Jaén con Eduardo #10, Iker, Guillermo, Martina, Marcos y todo el Club Patín Bar F.S.!" />
+  <meta property="og:url" content="https://patinfc.antoniotirado.com" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0e7c3e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Patín Bar F.S." />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- CABECERA RETRO DEL MARCADOR (visible en partido) -->
+    <header id="match-hud" class="match-hud hidden">
+      <div class="scoreboard">
+        <div class="team-badge home">
+          <canvas id="hud-crest" width="32" height="32"></canvas>
+          <span class="team-name">PATÍN BAR</span>
+          <span id="hud-home-score" class="score-num">0</span>
+        </div>
+        <div class="clock-box">
+          <div id="hud-half" class="half-label">1ª PARTE</div>
+          <div id="hud-clock" class="clock-val">1:15</div>
+        </div>
+        <div class="team-badge away">
+          <span id="hud-away-score" class="score-num">0</span>
+          <span id="hud-rival-name" class="team-name">RIVAL</span>
+        </div>
+      </div>
+
+      <div class="hud-subbar">
+        <div class="spirit-wrap">
+          <div class="spirit-meta">
+            <span id="hud-player-label" class="player-label">★ #10 EDUARDO</span>
+            <span id="hud-spirit-pct" class="spirit-pct">ESPÍRITU 40%</span>
+          </div>
+          <div class="spirit-track">
+            <div id="hud-spirit-fill" class="spirit-fill" style="width:40%"></div>
+          </div>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-music" class="icon-btn" title="Música">♪ ON</button>
+          <button id="btn-mute" class="icon-btn" title="Sonido">🔊</button>
+          <button id="btn-touch-toggle" class="icon-btn" title="Controles táctiles">🎮</button>
+          <button id="btn-pause" class="icon-btn" title="Pausa">⏸</button>
+          <button id="btn-quit" class="icon-btn danger" title="Menú">✕</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ESCENARIO PRINCIPAL -->
+    <main class="stage-wrap">
+      <!-- PANTALLA DE TÍTULO -->
+      <section id="screen-title" class="screen screen-title">
+        <div class="title-hero">
+          <canvas id="title-canvas" width="520" height="210"></canvas>
+        </div>
+
+        <div class="title-subtitle">TORREDONJIMENO · EDICIÓN CAPITÁN EDUARDO #10</div>
+
+        <div class="difficulty-row">
+          <span class="diff-label">NIVEL:</span>
+          <button class="diff-btn" data-diff="peque">PEQUE</button>
+          <button class="diff-btn active" data-diff="benjamin">BENJAMÍN</button>
+          <button class="diff-btn" data-diff="leyenda">LEYENDA</button>
+        </div>
+
+        <div class="menu-buttons">
+          <button id="btn-tournament" class="btn-retro btn-gold">🏆 COPA DE JAÉN (TORNEO)</button>
+          <button id="btn-quick" class="btn-retro btn-green">⚡ PARTIDO RÁPIDO</button>
+          <button id="btn-roster" class="btn-retro btn-dark">👕 VESTUARIO Y ALINEACIÓN (11)</button>
+        </div>
+
+        <div class="controls-strip">
+          <span><strong>MOVER:</strong> WASD / Flechas</span>
+          <span><strong>PASE / CAMBIAR:</strong> Z / Enter</span>
+          <span><strong>TIRO / ROBO:</strong> X</span>
+          <span><strong>REGATE:</strong> C / Shift</span>
+          <span class="gold-tip"><strong>★ SUPERTIRO:</strong> ESPACIO</span>
+        </div>
+        <div class="site-tag">patinfc.antoniotirado.com</div>
+      </section>
+
+      <!-- PANTALLA DE VESTUARIO Y ALINEACIÓN -->
+      <section id="screen-roster" class="screen screen-panel hidden">
+        <div class="panel-header">
+          <h2>👕 VESTUARIO · CLUB PATÍN BAR F.S.</h2>
+          <button id="btn-roster-back" class="btn-small">← VOLVER</button>
+        </div>
+
+        <div class="kit-selectors">
+          <div class="kit-group">
+            <span>EQUIPACIÓN:</span>
+            <button id="kit-home" class="chip-btn active">1ª Verdiblanca</button>
+            <button id="kit-away" class="chip-btn">2ª Blanca</button>
+          </div>
+          <div class="kit-group">
+            <span>PORTERO:</span>
+            <button id="gk-red" class="chip-btn active">Rojo</button>
+            <button id="gk-sky" class="chip-btn">Celeste</button>
+          </div>
+        </div>
+
+        <p class="panel-hint">
+          Elige tu <strong>quinteto titular</strong> (1 Portero + 4 de pista). Pulsa en cualquier jugador para titular/suplente:
+        </p>
+
+        <div id="roster-grid" class="roster-grid"></div>
+
+        <div class="panel-footer">
+          <span id="starter-count" class="starter-count">TITULARES: 5 / 5</span>
+          <button id="btn-roster-play" class="btn-retro btn-green">¡AL PARQUÉ! →</button>
+        </div>
+      </section>
+
+      <!-- PANTALLA DE SELECCIÓN DE RIVAL / CUADRO COPA DE JAÉN -->
+      <section id="screen-rivals" class="screen screen-panel hidden">
+        <div class="panel-header">
+          <h2 id="rivals-title">🏆 COPA DE JAÉN · ELIGE RIVAL</h2>
+          <button id="btn-rivals-back" class="btn-small">← VOLVER</button>
+        </div>
+        <p id="rivals-subtitle" class="panel-hint">Supera a los equipos de la provincia hasta levantar la Copa.</p>
+        <div id="rivals-list" class="rivals-list"></div>
+      </section>
+
+      <!-- CANVAS DEL PARTIDO -->
+      <section id="screen-game" class="screen-game hidden">
+        <div class="canvas-frame">
+          <canvas id="game-canvas" width="800" height="480"></canvas>
+
+          <!-- OVERLAY DESCANSO (CHARLA DEL MÍSTER) -->
+          <div id="overlay-halftime" class="match-overlay hidden">
+            <div class="overlay-card">
+              <div class="overlay-tag">DESCANSO · 1ª PARTE</div>
+              <h3 id="ht-score" class="big-score">PATÍN BAR 0 - 0 RIVAL</h3>
+              <div class="coach-box">
+                <div class="coach-badge">🗣️ BANQUILLO PATÍN BAR</div>
+                <p id="ht-quote" class="coach-quote">"¡Cabeza arriba, equipo!"</p>
+              </div>
+              <button id="btn-second-half" class="btn-retro btn-gold">¡A POR LA 2ª PARTE! →</button>
+            </div>
+          </div>
+
+          <!-- OVERLAY FINAL DE PARTIDO -->
+          <div id="overlay-fulltime" class="match-overlay hidden">
+            <div class="overlay-card">
+              <div id="ft-tag" class="overlay-tag">FINAL DEL PARTIDO</div>
+              <h3 id="ft-headline" class="ft-headline">¡VICTORIA VERDIBLANCA!</h3>
+              <div id="ft-score" class="big-score">PATÍN BAR 3 - 1 RIVAL</div>
+              <div id="ft-scorers" class="scorers-list"></div>
+              <div class="ft-buttons">
+                <button id="btn-ft-primary" class="btn-retro btn-gold">SIGUIENTE RONDA →</button>
+                <button id="btn-ft-rematch" class="btn-retro btn-green">REVANCHA</button>
+                <button id="btn-ft-menu" class="btn-retro btn-dark">MENÚ</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMENTARISTA CAPTAIN TSUBASA -->
+        <div class="commentary-bar">
+          <span class="comm-mic">🎙️</span>
+          <span id="hud-commentary" class="comm-text">¡Bienvenidos al Pabellón de Torredonjimeno!</span>
+        </div>
+
+        <!-- CONTROLES TÁCTILES (MÓVIL / TABLET) -->
+        <div id="touch-controls" class="touch-controls hidden">
+          <div id="joystick-zone" class="joystick-zone">
+            <div class="joystick-base">
+              <div id="joystick-knob" class="joystick-knob"></div>
+            </div>
+          </div>
+          <div class="action-pad">
+            <div class="action-row">
+              <button id="tbtn-dash" class="tbtn tbtn-cyan">REGATE</button>
+              <button id="tbtn-super" class="tbtn tbtn-gold">★ SUPER</button>
+            </div>
+            <div class="action-row">
+              <button id="tbtn-pass" class="tbtn tbtn-green">PASE</button>
+              <button id="tbtn-shoot" class="tbtn tbtn-red">TIRO</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
