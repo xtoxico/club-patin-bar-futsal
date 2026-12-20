@@ -49,11 +49,11 @@
           </div>
         </div>
         <div class="hud-actions">
-          <button id="btn-music" class="icon-btn" title="Música">♪ ON</button>
-          <button id="btn-mute" class="icon-btn" title="Sonido">🔊</button>
-          <button id="btn-touch-toggle" class="icon-btn" title="Controles táctiles">🎮</button>
-          <button id="btn-pause" class="icon-btn" title="Pausa">⏸</button>
-          <button id="btn-quit" class="icon-btn danger" title="Menú">✕</button>
+          <button id="btn-music" class="icon-btn" title="Música">MUS ON</button>
+          <button id="btn-mute" class="icon-btn" title="Sonido">SFX ON</button>
+          <button id="btn-touch-toggle" class="icon-btn" title="Controles táctiles">PAD</button>
+          <button id="btn-pause" class="icon-btn" title="Pausa">II</button>
+          <button id="btn-quit" class="icon-btn danger" title="Menú">X</button>
         </div>
       </div>
     </header>
@@ -66,7 +66,7 @@
           <canvas id="title-canvas" width="520" height="210"></canvas>
         </div>
 
-        <div class="title-subtitle">TORREDONJIMENO · EDICIÓN CAPITÁN EDUARDO #10</div>
+        <div class="title-subtitle">3ª ANDALUZA BENJAMÍN F.S. (JAÉN) · TEMP. 2026-27 · CAPITÁN EDUARDO #10</div>
 
         <div class="difficulty-row">
           <span class="diff-label">NIVEL:</span>
@@ -76,9 +76,9 @@
         </div>
 
         <div class="menu-buttons">
-          <button id="btn-tournament" class="btn-retro btn-gold">🏆 COPA DE JAÉN (TORNEO)</button>
-          <button id="btn-quick" class="btn-retro btn-green">⚡ PARTIDO RÁPIDO</button>
-          <button id="btn-roster" class="btn-retro btn-dark">👕 VESTUARIO Y ALINEACIÓN (11)</button>
+          <button id="btn-tournament" class="btn-retro btn-gold">★ LIGA 3ª ANDALUZA (9 RIVALES)</button>
+          <button id="btn-quick" class="btn-retro btn-green">&gt;&gt; PARTIDO RÁPIDO</button>
+          <button id="btn-roster" class="btn-retro btn-dark"># VESTUARIO Y ALINEACIÓN (10)</button>
         </div>
 
         <div class="controls-strip">
@@ -94,8 +94,8 @@
       <!-- PANTALLA DE VESTUARIO Y ALINEACIÓN -->
       <section id="screen-roster" class="screen screen-panel hidden">
         <div class="panel-header">
-          <h2>👕 VESTUARIO · CLUB PATÍN BAR F.S.</h2>
-          <button id="btn-roster-back" class="btn-small">← VOLVER</button>
+          <h2># VESTUARIO · CLUB PATÍN BAR F.S.</h2>
+          <button id="btn-roster-back" class="btn-small">&lt; VOLVER</button>
         </div>
 
         <div class="kit-selectors">
@@ -126,8 +126,8 @@
       <!-- PANTALLA DE SELECCIÓN DE RIVAL / CUADRO COPA DE JAÉN -->
       <section id="screen-rivals" class="screen screen-panel hidden">
         <div class="panel-header">
-          <h2 id="rivals-title">🏆 COPA DE JAÉN · ELIGE RIVAL</h2>
-          <button id="btn-rivals-back" class="btn-small">← VOLVER</button>
+          <h2 id="rivals-title">★ 3ª ANDALUZA BENJAMÍN · RIVALES</h2>
+          <button id="btn-rivals-back" class="btn-small">&lt; VOLVER</button>
         </div>
         <p id="rivals-subtitle" class="panel-hint">Supera a los equipos de la provincia hasta levantar la Copa.</p>
         <div id="rivals-list" class="rivals-list"></div>
@@ -144,7 +144,7 @@
               <div class="overlay-tag">DESCANSO · 1ª PARTE</div>
               <h3 id="ht-score" class="big-score">PATÍN BAR 0 - 0 RIVAL</h3>
               <div class="coach-box">
-                <div class="coach-badge">🗣️ BANQUILLO PATÍN BAR</div>
+                <div id="ht-coach-name" class="coach-badge">BANQUILLO PATÍN BAR</div>
                 <p id="ht-quote" class="coach-quote">"¡Cabeza arriba, equipo!"</p>
               </div>
               <button id="btn-second-half" class="btn-retro btn-gold">¡A POR LA 2ª PARTE! →</button>
@@ -169,8 +169,8 @@
 
         <!-- COMENTARISTA CAPTAIN TSUBASA -->
         <div class="commentary-bar">
-          <span class="comm-mic">🎙️</span>
-          <span id="hud-commentary" class="comm-text">¡Bienvenidos al Pabellón de Torredonjimeno!</span>
+          <span class="comm-mic">[LIVE]</span>
+          <span id="hud-commentary" class="comm-text">¡Bienvenidos al Pabellón Municipal Matías Prats de Torredonjimeno!</span>
         </div>
 
         <!-- CONTROLES TÁCTILES (MÓVIL / TABLET) -->

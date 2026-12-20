@@ -636,6 +636,16 @@ html, body {
   min-height: 36px;
 }
 
+.comm-mic {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: #ffffff;
+  background: #dc2626;
+  padding: 3px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
 .match-overlay {
   position: absolute;
   inset: 0;

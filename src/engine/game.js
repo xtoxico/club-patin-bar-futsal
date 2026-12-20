@@ -76,7 +76,7 @@ export class FutsalGame {
     this.screenShake = 0;
     this.particles = [];
     this.scorers = [];
-    this.commentary = '¡Bienvenidos al Pabellón de Torredonjimeno!';
+    this.commentary = '¡Bienvenidos al Pabellón Municipal Matías Prats de Torredonjimeno!';
     this.commentaryTimer = 4;
 
     this.homeKit = KIT_PRESETS.home;

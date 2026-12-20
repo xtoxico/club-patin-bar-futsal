@@ -111,8 +111,8 @@ function startTitleAnimation() {
     ctx.textAlign = 'center';
     const cx = W / 2 - 2;
     ctx.fillStyle = '#86efac';
-    ctx.font = 'bold 11px monospace';
-    ctx.fillText('TORREDONJIMENO · 16-BIT', cx, 42);
+    ctx.font = 'bold 10px monospace';
+    ctx.fillText('PAB. MATÍAS PRATS · DESDE 1995', cx, 42);
 
     ctx.font = 'bold 26px monospace';
     ctx.fillStyle = '#031209';
@@ -182,6 +182,7 @@ const game = new FutsalGame(gameCanvas, {
   },
   onHalftime: ({ homeScore, awayScore, coach, rival }) => {
     $('ht-score').textContent = `PATÍN BAR ${homeScore} - ${awayScore} ${rival.shortName}`;
+    $('ht-coach-name').textContent = `${coach.name} · BANQUILLO PATÍN BAR`;
     $('ht-quote').textContent = `"${coach.quote}"`;
     overlayHalftime.classList.remove('hidden');
   },
@@ -192,9 +193,9 @@ const game = new FutsalGame(gameCanvas, {
     if (isTournament && won) {
       const isFinal = appState.currentRivalIdx >= RIVAL_TEAMS.length - 1;
       if (isFinal) {
-        $('ft-tag').textContent = '🏆 ¡CAMPEONES DE LA COPA DE JAÉN! 🏆';
-        $('ft-headline').textContent = '¡¡¡CLUB PATÍN BAR F.S. CAMPEÓN!!!';
-        btnPrimary.textContent = '🏆 NUEVA COPA';
+        $('ft-tag').textContent = '★ ¡CAMPEONES 3ª ANDALUZA BENJAMÍN F.S.! ★';
+        $('ft-headline').textContent = '¡¡¡CLUB PATÍN BAR F.S. CAMPEÓN DE LIGA!!!';
+        btnPrimary.textContent = '★ NUEVA TEMPORADA';
         appState.tournamentRound = 0;
         localStorage.setItem('patinbar_round', '0');
       } else {
@@ -229,8 +230,8 @@ const game = new FutsalGame(gameCanvas, {
       const eduGoals = homeGoals.filter((s) => s.isStar).length;
       let html = scorers
         .map((s) => {
-          const teamTag = s.team === 'home' ? '🟢 PATÍN BAR' : `🔴 ${rival.shortName}`;
-          const sp = s.superName ? ` · ⚡ ${s.superName}` : '';
+          const teamTag = s.team === 'home' ? '[PATÍN BAR]' : `[${rival.shortName}]`;
+          const sp = s.superName ? ` · * ${s.superName}` : '';
           const star = s.isStar ? '★ ' : '';
           return `<div>${teamTag}: <strong>${star}#${s.number} ${s.name}</strong>${sp}</div>`;
         })
@@ -356,7 +357,7 @@ function renderRosterGrid() {
         <span class="pcard-badge">${isStarter ? 'TITULAR' : 'BANQUILLO'}</span>
       </div>
       <div class="pcard-role">${p.roleLabel} · VEL ${p.stats.speed} · TIR ${p.stats.shot}</div>
-      <div class="pcard-special">⚡ ${p.special.name}</div>
+      <div class="pcard-special">* ${p.special.name}</div>
     `;
 
     card.appendChild(cv);
@@ -375,11 +376,11 @@ function renderRivalsList() {
   list.innerHTML = '';
   const isTourn = appState.mode === 'tournament';
   $('rivals-title').textContent = isTourn
-    ? '🏆 COPA DE JAÉN · CLUB PATÍN BAR F.S.'
-    : '⚡ PARTIDO RÁPIDO · ELIGE RIVAL';
+    ? '★ 3ª ANDALUZA BENJAMÍN (JAÉN) · 2026-27'
+    : '>> PARTIDO RÁPIDO · 9 RIVALES REALES RFAF';
   $('rivals-subtitle').textContent = isTourn
-    ? 'Gana cada ronda para desbloquear la siguiente hasta la Gran Final contra Jaén Paraíso Jr.'
-    : 'Elige cualquier equipo de la provincia para jugar un amistoso inmediato.';
+    ? 'Supera a los 9 rivales oficiales del grupo único (del 10º al líder A.C.D. Aeduja) para conquistar la Liga.'
+    : 'Elige cualquier rival oficial de la 3ª Andaluza Benjamín F.S. para jugar un amistoso.';
 
   RIVAL_TEAMS.forEach((rival, idx) => {
     const locked = isTourn && idx > appState.tournamentRound;
@@ -389,14 +390,15 @@ function renderRivalsList() {
     const card = document.createElement('div');
     card.className = `rival-card ${locked ? 'locked' : ''} ${beaten ? 'beaten' : ''}`;
     card.innerHTML = `
-      <div class="rival-round">${rival.roundName}</div>
+      <div class="rival-round">${rival.roundName} · ${rival.standing || ''}</div>
       <div class="rival-name">
         <span class="kit-swatch" style="background:${rival.kit.primary};border-color:${rival.kit.secondary}"></span>
         ${rival.name}
       </div>
+      <div class="rival-quote">PISTA: ${rival.city} · ${rival.arena}</div>
       <div class="rival-quote">"${rival.aceQuote}"</div>
       <div class="rival-status">
-        ${locked ? '🔒 BLOQUEADO' : beaten ? '✅ SUPERADO (REJUGAR)' : isNext ? '▶ SIGUIENTE PARTIDO' : '▶ JUGAR AHORA'}
+        ${locked ? '[BLOQUEADO]' : beaten ? '[OK] SUPERADO (REJUGAR)' : isNext ? '> SIGUIENTE JORNADA' : '> JUGAR AHORA'}
       </div>
     `;
     if (!locked) {
@@ -561,12 +563,12 @@ $('gk-sky').addEventListener('click', () => {
 // Botones HUD
 $('btn-music').addEventListener('click', () => {
   const on = sfx.toggleMusic();
-  $('btn-music').textContent = on ? '♪ ON' : '♪ OFF';
+  $('btn-music').textContent = on ? 'MUS ON' : 'MUS OFF';
 });
 
 $('btn-mute').addEventListener('click', () => {
   const muted = sfx.toggleMute();
-  $('btn-mute').textContent = muted ? '🔇' : '🔊';
+  $('btn-mute').textContent = muted ? 'SFX OFF' : 'SFX ON';
 });
 
 $('btn-touch-toggle').addEventListener('click', () => {
@@ -577,7 +579,7 @@ $('btn-touch-toggle').addEventListener('click', () => {
 
 $('btn-pause').addEventListener('click', () => {
   game.togglePause();
-  $('btn-pause').textContent = game.paused ? '▶' : '⏸';
+  $('btn-pause').textContent = game.paused ? '>' : 'II';
 });
 
 $('btn-quit').addEventListener('click', () => {
