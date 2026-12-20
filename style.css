@@ -516,6 +516,46 @@ html, body {
   text-overflow: ellipsis;
 }
 
+.pcard-actions {
+  margin-top: 5px;
+  display: flex;
+  gap: 6px;
+}
+
+.cap-btn {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.cap-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.cap-btn.active {
+  background: var(--gold);
+  color: #111827;
+  border-color: #fef08a;
+}
+
+.footer-status {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.captain-status {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: #86efac;
+}
+
 .panel-footer {
   margin-top: 12px;
   display: flex;

@@ -148,7 +148,7 @@ export class FutsalGame {
     if (this.callbacks.onCommentary) this.callbacks.onCommentary(text);
   }
 
-  startMatch({ starters, homeKit, homeGkKit, rival, difficulty, isTournament }) {
+  startMatch({ starters, captainId, homeKit, homeGkKit, rival, difficulty, isTournament }) {
     this.homeKit = homeKit || KIT_PRESETS.home;
     this.homeGkKit = homeGkKit || GK_KITS.red;
     this.rival = rival;
@@ -168,25 +168,41 @@ export class FutsalGame {
     this.celebratingTeam = null;
     this.paused = false;
 
-    // Construir 5 jugadores locales
+    // Construir 5 jugadores locales aplicando el brazalete y bonus al capitán elegido
     const rolesOrder = ['GK', 'DEF', 'WNG_L', 'WNG_R', 'FWD'];
-    this.homePlayers = starters.slice(0, 5).map((p, idx) => ({
-      ...p,
-      team: 'home',
-      slotRole: idx === 0 ? 'GK' : rolesOrder[idx] || 'FWD',
-      x: FIELD.cx,
-      y: FIELD.cy,
-      vx: 0,
-      vy: 0,
-      faceX: 1,
-      faceY: 0,
-      animOffset: idx * 1.3,
-      dashTimer: 0,
-      stunTimer: 0,
-      chargeGlow: 0,
-      celebrating: false,
-      aiShootCd: 0,
-    }));
+    this.homePlayers = starters.slice(0, 5).map((p, idx) => {
+      const isCap = !!captainId && p.id === captainId;
+      const boost = isCap ? 3 : 0;
+      return {
+        ...p,
+        isCaptain: isCap,
+        isStar: isCap,
+        stats: {
+          speed: Math.min(99, p.stats.speed + boost),
+          shot: Math.min(99, p.stats.shot + boost),
+          pass: Math.min(99, p.stats.pass + boost),
+          defense: Math.min(99, p.stats.defense + boost),
+        },
+        appearance: {
+          ...p.appearance,
+          captainBand: isCap ? '#facc15' : null,
+        },
+        team: 'home',
+        slotRole: idx === 0 ? 'GK' : rolesOrder[idx] || 'FWD',
+        x: FIELD.cx,
+        y: FIELD.cy,
+        vx: 0,
+        vy: 0,
+        faceX: 1,
+        faceY: 0,
+        animOffset: idx * 1.3,
+        dashTimer: 0,
+        stunTimer: 0,
+        chargeGlow: 0,
+        celebrating: false,
+        aiShootCd: 0,
+      };
+    });
 
     // Construir 5 jugadores rivales
     const lvl = rival.difficultyMult || 0.85;
@@ -332,9 +348,9 @@ export class FutsalGame {
       p.celebrating = false;
     });
 
-    // Seleccionar a Eduardo #10 (o delantero) al sacar
+    // Seleccionar al capitán (si juega en pista) o al pívot al sacar
     this.controlled =
-      this.homePlayers.find((p) => p.isStar) ||
+      this.homePlayers.find((p) => p.isCaptain && p.slotRole !== 'GK') ||
       this.homePlayers.find((p) => p.slotRole === 'FWD') ||
       this.homePlayers[4];
 
@@ -692,9 +708,9 @@ export class FutsalGame {
         const dot = (dx / d) * aimVec.x + (dy / d) * aimVec.y;
         score += dot * 260;
       } else {
-        // Priorizar pases hacia adelante (hacia Eduardo #10 o el ataque)
+        // Priorizar pases hacia adelante (hacia el capitán o el ataque)
         const forward = p.team === 'home' ? dx : -dx;
-        score += forward * 0.75 + (mate.isStar ? 35 : 0);
+        score += forward * 0.75 + (mate.isCaptain ? 25 : 0);
       }
       if (score > bestScore) {
         bestScore = score;
@@ -800,8 +816,9 @@ export class FutsalGame {
     };
 
     sfx.playSuperCutIn();
-    if (p.isStar) {
-      this.setCommentary(`★ ¡¡EL CAPITÁN EDUARDO #10 DESATA EL ${p.special.name}!! ★`, 4);
+    if (p.isCaptain) {
+      const capTitle = p.gender === 'f' ? 'LA CAPITANA' : 'EL CAPITÁN';
+      this.setCommentary(`★ ¡¡${capTitle} ${p.name} #${p.number} DESATA EL ${p.special.name}!! ★`, 4);
     } else {
       this.setCommentary(`¡¡${p.name} #${p.number} LANZA: ${p.special.name}!!`, 3.5);
     }
@@ -878,11 +895,11 @@ export class FutsalGame {
 
   releaseGoalkeeperBall(gk) {
     const mates = (gk.team === 'home' ? this.homePlayers : this.awayPlayers).filter((m) => m !== gk);
-    // Preferir pasar a Eduardo #10 o al compañero más libre
-    let target = mates.find((m) => m.isStar) || mates[0];
+    // Pasar al compañero más libre o al capitán
+    let target = mates.find((m) => m.isCaptain) || mates[0];
     let bestScore = -Infinity;
     for (const m of mates) {
-      const score = (gk.team === 'home' ? m.x : -m.x) + (m.isStar ? 90 : 0);
+      const score = (gk.team === 'home' ? m.x : -m.x) + (m.isCaptain ? 60 : 0);
       if (score > bestScore) {
         bestScore = score;
         target = m;
@@ -1297,11 +1314,12 @@ export class FutsalGame {
     };
 
     if (team === 'home') {
-      if (scorer.isStar) {
+      if (scorer.isCaptain) {
+        const capTitle = scorer.gender === 'f' ? 'LA CAPITANA' : 'EL CAPITÁN';
         this.setCommentary(
           wasSuper
-            ? `★ ¡¡¡GOLAZO DEL CAPITÁN EDUARDO #10 CON SU ${superName}!!! ★`
-            : `★ ¡¡¡GOOOOOL DE EDUARDO #10!!! ¡El Pabellón de Torredonjimeno estalla! ★`,
+            ? `★ ¡¡¡GOLAZO DE ${capTitle} ${scorer.name} #${scorer.number} CON SU ${superName}!!! ★`
+            : `★ ¡¡¡GOOOOOL DE ${capTitle} ${scorer.name} #${scorer.number}!!! ¡El Matías Prats estalla! ★`,
           4
         );
       } else {

@@ -1,4 +1,4 @@
-// Punto de entrada: Menús, Vestuario, Copa de Jaén, Controles Táctiles y Título con Eduardo #10
+// Punto de entrada: Menús, Vestuario, Liga 3ª Andaluza Benjamín F.S., Controles Táctiles y Portada
 
 import { CLUB_INFO, GK_KITS, KIT_PRESETS, RIVAL_TEAMS, TEAM_ROSTER } from './data/roster.js';
 import { sfx } from './audio/sfx.js';
@@ -6,12 +6,15 @@ import { drawAnimePortrait, drawCrest } from './graphics/sprites.js';
 import { FutsalGame } from './engine/game.js';
 
 // Estado global de la app
+const savedCap = localStorage.getItem('patinbar_captain');
 const appState = {
   difficulty: 'benjamin',
   homeKitId: 'home',
   gkKitId: 'red',
   // IDs de los 5 titulares (1 portero + 4 de pista)
   starterIds: TEAM_ROSTER.filter((p) => p.starter).map((p) => p.id),
+  // Capitán elegido libremente por el jugador (ninguno forzado por defecto)
+  captainId: TEAM_ROSTER.some((p) => p.id === savedCap) ? savedCap : null,
   mode: 'tournament', // 'tournament' | 'quick'
   tournamentRound: Number(localStorage.getItem('patinbar_round') || 0),
   currentRivalIdx: 0,
@@ -237,7 +240,6 @@ const game = new FutsalGame(gameCanvas, {
       scorersBox.innerHTML = '<div>Partido sin goles. ¡Gran duelo de porteros!</div>';
     } else {
       const homeGoals = scorers.filter((s) => s.team === 'home');
-      const eduGoals = homeGoals.filter((s) => s.isStar).length;
       let html = scorers
         .map((s) => {
           const teamTag = s.team === 'home' ? '[PATÍN BAR]' : `[${rival.shortName}]`;
@@ -246,8 +248,15 @@ const game = new FutsalGame(gameCanvas, {
           return `<div>${teamTag}: <strong>${star}#${s.number} ${s.name}</strong>${sp}</div>`;
         })
         .join('');
-      if (eduGoals > 0) {
-        html += `<div style="color:#facc15;margin-top:4px;">★ MVP DESTACADO: EDUARDO #10 (${eduGoals} ${eduGoals === 1 ? 'gol' : 'goles'}) ★</div>`;
+      if (homeGoals.length > 0) {
+        const counts = new Map();
+        for (const g of homeGoals) {
+          const key = `${g.number}|${g.name}`;
+          counts.set(key, (counts.get(key) || 0) + 1);
+        }
+        const [topKey, topCount] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+        const [num, name] = topKey.split('|');
+        html += `<div style="color:#facc15;margin-top:4px;">★ MVP DEL PARTIDO: #${num} ${name} (${topCount} ${topCount === 1 ? 'gol' : 'goles'}) ★</div>`;
       }
       scorersBox.innerHTML = html;
     }
@@ -294,7 +303,25 @@ function getOrderedStarters() {
   return chosen;
 }
 
-function toggleStarter(player) {
+function setCaptain(player) {
+  if (appState.captainId === player.id) {
+    appState.captainId = null;
+    localStorage.removeItem('patinbar_captain');
+    sfx.playClick();
+  } else {
+    appState.captainId = player.id;
+    localStorage.setItem('patinbar_captain', player.id);
+    // Asegurar que el capitán elegido salga en el quinteto titular
+    if (!appState.starterIds.includes(player.id)) {
+      toggleStarter(player, true);
+      return;
+    }
+    sfx.playConfirm();
+  }
+  renderRosterGrid();
+}
+
+function toggleStarter(player, silent = false) {
   const isStarter = appState.starterIds.includes(player.id);
   const current = appState.starterIds.map((id) => TEAM_ROSTER.find((p) => p.id === id));
 
@@ -304,8 +331,12 @@ function toggleStarter(player) {
       const oldGk = current.find((p) => p.role === 'GK');
       appState.starterIds = appState.starterIds.filter((id) => id !== oldGk?.id);
       appState.starterIds.unshift(player.id);
-      sfx.playConfirm();
-    } else {
+      if (oldGk && appState.captainId === oldGk.id) {
+        appState.captainId = null;
+        localStorage.removeItem('patinbar_captain');
+      }
+      if (!silent) sfx.playConfirm();
+    } else if (!silent) {
       sfx.playClick();
     }
     renderRosterGrid();
@@ -317,17 +348,23 @@ function toggleStarter(player) {
     const courtCount = current.filter((p) => p.role !== 'GK').length;
     if (courtCount > 1) {
       appState.starterIds = appState.starterIds.filter((id) => id !== player.id);
-      sfx.playClick();
+      if (appState.captainId === player.id) {
+        appState.captainId = null;
+        localStorage.removeItem('patinbar_captain');
+      }
+      if (!silent) sfx.playClick();
     }
   } else {
     const courtStarters = current.filter((p) => p.role !== 'GK');
     if (courtStarters.length >= 4) {
-      // Sustituir al último jugador de pista que no sea Eduardo #10
-      const toReplace = [...courtStarters].reverse().find((p) => !p.isStar) || courtStarters[courtStarters.length - 1];
+      // Sustituir al último jugador de pista que no sea el capitán actual
+      const toReplace =
+        [...courtStarters].reverse().find((p) => p.id !== appState.captainId) ||
+        courtStarters[courtStarters.length - 1];
       appState.starterIds = appState.starterIds.filter((id) => id !== toReplace.id);
     }
     appState.starterIds.push(player.id);
-    sfx.playConfirm();
+    if (!silent) sfx.playConfirm();
   }
   renderRosterGrid();
 }
@@ -338,10 +375,10 @@ function renderRosterGrid() {
   const homeKit = KIT_PRESETS[appState.homeKitId];
   const gkKit = GK_KITS[appState.gkKitId];
 
-  // Mostrar a Eduardo #10 primero como Capitán destacado, luego los porteros y resto
+  // Ordenar: capitán elegido primero (si hay), luego porteros, luego por dorsal
   const sorted = [...TEAM_ROSTER].sort((a, b) => {
-    if (a.isStar) return -1;
-    if (b.isStar) return 1;
+    if (a.id === appState.captainId) return -1;
+    if (b.id === appState.captainId) return 1;
     if (a.role === 'GK' && b.role !== 'GK') return -1;
     if (b.role === 'GK' && a.role !== 'GK') return 1;
     return a.number - b.number;
@@ -349,8 +386,9 @@ function renderRosterGrid() {
 
   sorted.forEach((p) => {
     const isStarter = appState.starterIds.includes(p.id);
+    const isCap = p.id === appState.captainId;
     const card = document.createElement('div');
-    card.className = `player-card ${isStarter ? 'starter' : ''} ${p.isStar ? 'star' : ''}`;
+    card.className = `player-card ${isStarter ? 'starter' : ''} ${isCap ? 'star' : ''}`;
 
     const cv = document.createElement('canvas');
     cv.width = 140;
@@ -359,16 +397,26 @@ function renderRosterGrid() {
     cctx.imageSmoothingEnabled = false;
     drawAnimePortrait(cctx, 70, 70, p, p.role === 'GK' ? gkKit : homeKit, 0);
 
+    const capLabel = p.gender === 'f' ? 'CAPITANA' : 'CAPITÁN';
     const info = document.createElement('div');
     info.className = 'pcard-info';
     info.innerHTML = `
       <div class="pcard-top">
-        <span class="pcard-name">${p.isStar ? '★ ' : ''}#${p.number} ${p.name}</span>
+        <span class="pcard-name">${isCap ? '★ ' : ''}#${p.number} ${p.name}</span>
         <span class="pcard-badge">${isStarter ? 'TITULAR' : 'BANQUILLO'}</span>
       </div>
       <div class="pcard-role">${p.roleLabel} · VEL ${p.stats.speed} · TIR ${p.stats.shot}</div>
       <div class="pcard-special">* ${p.special.name}</div>
+      <div class="pcard-actions">
+        <button type="button" class="cap-btn ${isCap ? 'active' : ''}">${isCap ? `★ ${capLabel}` : `+ HACER ${capLabel}`}</button>
+      </div>
     `;
+
+    const capBtn = info.querySelector('.cap-btn');
+    capBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setCaptain(p);
+    });
 
     card.appendChild(cv);
     card.appendChild(info);
@@ -376,7 +424,11 @@ function renderRosterGrid() {
     grid.appendChild(card);
   });
 
+  const capPlayer = TEAM_ROSTER.find((p) => p.id === appState.captainId);
   $('starter-count').textContent = `TITULARES: ${appState.starterIds.length} / 5`;
+  $('captain-status').textContent = capPlayer
+    ? `CAPITÁN: ★ #${capPlayer.number} ${capPlayer.name}`
+    : 'CAPITÁN: ELIGE QUIEN QUIERAS';
   $('btn-roster-play').disabled = appState.starterIds.length !== 5;
 }
 
@@ -430,6 +482,7 @@ function launchMatch(rivalIdx) {
 
   game.startMatch({
     starters: getOrderedStarters(),
+    captainId: appState.captainId,
     homeKit: KIT_PRESETS[appState.homeKitId],
     homeGkKit: GK_KITS[appState.gkKitId],
     rival,

@@ -120,6 +120,7 @@ export const TEAM_ROSTER = [
     id: 'martina',
     name: 'MARTINA',
     fullName: 'Martina',
+    gender: 'f',
     number: 11,
     role: 'WNG_L',
     roleLabel: 'ALA IZQ',
@@ -170,21 +171,18 @@ export const TEAM_ROSTER = [
   {
     id: 'eduardo',
     name: 'EDUARDO',
-    fullName: 'Eduardo ★ #10',
+    fullName: 'Eduardo',
     number: 10,
     role: 'FWD',
-    roleLabel: 'CAPITÁN ★',
+    roleLabel: 'PÍVOT',
     starter: true,
-    isCaptain: true,
-    isStar: true,
-    stats: { speed: 94, shot: 97, pass: 92, defense: 84 },
+    stats: { speed: 90, shot: 91, pass: 88, defense: 80 },
     appearance: {
       skin: '#f4c5a0',
-      hair: '#9e7b4b', // Castaño claro / rubio oscuro con flequillo natural (basado en su foto)
+      hair: '#9e7b4b', // Castaño claro / rubio oscuro con flequillo natural
       hairHighlight: '#bfa06e',
       hairStyle: 'eduardo',
       boots: '#16a34a',
-      captainBand: '#facc15',
     },
     special: {
       name: 'TIRO DEL TESORO',
@@ -193,7 +191,7 @@ export const TEAM_ROSTER = [
       secondary: '#0e7c3e',
       quote: '¡Vamos Club Patín Bar! ¡Este gol va por Torredonjimeno!',
       curve: 0.36,
-      power: 2.08,
+      power: 1.94,
     },
   },
   {
@@ -341,7 +339,7 @@ export const COACHES = [
     hairStyle: 'curly',
     glasses: true,
     jacket: '#23272c',
-    quote: '¡Cuando el Espíritu brille en oro, soltad el SUPERTIRO con Eduardo #10!',
+    quote: '¡Cuando el Espíritu brille en oro, soltad el SUPERTIRO hacia la escuadra!',
   },
   {
     name: 'RAÚL',
