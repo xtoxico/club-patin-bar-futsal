@@ -41,13 +41,12 @@ function renderHudCrest() {
 }
 renderHudCrest();
 
-// Animación de la pantalla de título protagonizada por EDUARDO #10 y el Escudo del Club Patín Bar
+// Animación de la pantalla de título del Club Patín Bar F.S. (16-bit Captain Tsubasa)
 let titleAnimId = null;
 function startTitleAnimation() {
   if (titleAnimId) cancelAnimationFrame(titleAnimId);
   const ctx = titleCanvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
-  const eduardo = TEAM_ROSTER.find((p) => p.id === 'eduardo') || TEAM_ROSTER[4];
 
   const drawFrame = (ts) => {
     const t = ts / 1000;
@@ -69,7 +68,7 @@ function startTitleAnimation() {
       ctx.fillRect(0, y, W, 3);
     }
 
-    // Franjas diagonales verdiblancas sutiles
+    // Franjas horizontales verdiblancas sutiles
     ctx.fillStyle = 'rgba(255,255,255,0.05)';
     ctx.fillRect(0, 26, W, 18);
     ctx.fillRect(0, 164, W, 18);
@@ -78,38 +77,49 @@ function startTitleAnimation() {
     const crestBob = Math.sin(t * 2.5) * 3;
     drawCrest(ctx, 84, 108 + crestBob, 1.95, 1);
 
-    // Retrato anime de EDUARDO #10 (¡el protagonista!) a la derecha
-    ctx.save();
-    const heroX = W - 88;
-    const heroY = 104 + Math.sin(t * 2.5 + 1) * 2.5;
-    // Aura dorada detrás de Eduardo
-    ctx.strokeStyle = '#facc15';
-    ctx.lineWidth = 2;
-    ctx.globalAlpha = 0.55 + Math.sin(t * 6) * 0.25;
+    // Balón ardiente estilo Captain Tsubasa a la derecha (en lugar de un solo jugador)
+    const bx = W - 84;
+    const by = 106 + Math.sin(t * 2.8 + 1) * 3.5;
+    for (let r = 0; r < 5; r++) {
+      ctx.strokeStyle = r % 2 === 0 ? '#facc15' : '#4ade80';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(bx, by, 26 + r * 7 + Math.sin(t * 10 + r) * 2, t * 4 + r, t * 4 + r + 1.9);
+      ctx.stroke();
+    }
+    // Cuerpo del balón pixelado
+    ctx.fillStyle = '#0f172a';
     ctx.beginPath();
-    ctx.arc(heroX, heroY, 64 + Math.sin(t * 5) * 3, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-
-    ctx.translate(heroX, heroY);
-    ctx.scale(0.86, 0.86);
-    drawAnimePortrait(ctx, 0, 0, eduardo, KIT_PRESETS.home, t);
-    ctx.restore();
-
-    // Etiqueta dorada bajo Eduardo #10
+    ctx.arc(bx, by, 25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(bx, by, 22, 0, Math.PI * 2);
+    ctx.fill();
+    // Pentágonos girando
+    const sp = t * 2.6;
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(Math.round(bx - 5 + Math.cos(sp) * 5), Math.round(by - 5 + Math.sin(sp) * 5), 10, 10);
+    for (let k = 0; k < 5; k++) {
+      const ang = sp + (k * Math.PI * 2) / 5;
+      const px = bx + Math.cos(ang) * 15;
+      const py = by + Math.sin(ang) * 15;
+      ctx.fillRect(Math.round(px - 3), Math.round(py - 3), 6, 6);
+    }
+    // Etiqueta del club bajo el balón
     ctx.fillStyle = '#07180f';
-    ctx.fillRect(heroX - 58, 164, 116, 22);
-    ctx.strokeStyle = '#facc15';
+    ctx.fillRect(bx - 54, 164, 108, 22);
+    ctx.strokeStyle = '#4ade80';
     ctx.lineWidth = 2;
-    ctx.strokeRect(heroX - 58, 164, 116, 22);
-    ctx.fillStyle = '#facc15';
+    ctx.strokeRect(bx - 54, 164, 108, 22);
+    ctx.fillStyle = '#86efac';
     ctx.font = 'bold 10px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('★ #10 EDUARDO ★', heroX, 178);
+    ctx.fillText('BENJAMÍN 26/27', bx, 178);
 
     // Título central estilo Captain Tsubasa SNES
     ctx.textAlign = 'center';
-    const cx = W / 2 - 2;
+    const cx = W / 2;
     ctx.fillStyle = '#86efac';
     ctx.font = 'bold 10px monospace';
     ctx.fillText('PAB. MATÍAS PRATS · DESDE 1995', cx, 42);
@@ -134,7 +144,7 @@ function startTitleAnimation() {
     ctx.strokeRect(cx - 102, 134, 204, 24);
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 11px monospace';
-    ctx.fillText('¡TIRO DEL TESORO EDITION!', cx, 150);
+    ctx.fillText('¡EDICIÓN TORREDONJIMENO!', cx, 150);
 
     // Estrellitas pixeladas brillando
     for (let s = 0; s < 6; s++) {
